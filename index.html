@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Stopwatch App</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: #fff;
+      margin: 0;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      text-align: center;
+      width: 320px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 1.8rem;
+    }
+
+    .display {
+      font-size: 2.5rem;
+      margin: 20px 0;
+      letter-spacing: 2px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .start { background: #4caf50; color: #fff; }
+    .pause { background: #f44336; color: #fff; }
+    .reset { background: #ff9800; color: #fff; }
+    .lap   { background: #2196f3; color: #fff; }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      max-height: 150px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+
+    ul li {
+      background: rgba(255,255,255,0.15);
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⏱ Stopwatch</h1>
+    <div class="display" id="display">00:00:00.00</div>
+
+    <div class="buttons">
+      <button id="startPauseBtn" class="start">Start</button>
+      <button id="resetBtn" class="reset">Reset</button>
+      <button id="lapBtn" class="lap">Lap</button>
+    </div>
+
+    <ul id="laps"></ul>
+  </div>
+
+  <script>
+    let startTime = 0;
+    let elapsedTime = 0;
+    let intervalId;
+    let running = false;
+    const display = document.getElementById("display");
+    const startPauseBtn = document.getElementById("startPauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const lapBtn = document.getElementById("lapBtn");
+    const laps = document.getElementById("laps");
+
+    function updateTime() {
+      const currentTime = Date.now();
+      elapsedTime = currentTime - startTime;
+
+      let ms = Math.floor((elapsedTime % 1000) / 10);
+      let s = Math.floor((elapsedTime / 1000) % 60);
+      let m = Math.floor((elapsedTime / (1000 * 60)) % 60);
+      let h = Math.floor((elapsedTime / (1000 * 60 * 60)));
+
+      display.textContent = 
+        ${h.toString().padStart(2,"0")}:${m.toString().padStart(2,"0")}:${s.toString().padStart(2,"0")}.${ms.toString().padStart(2,"0")};
+    }
+
+    startPauseBtn.addEventListener("click", () => {
+      if (!running) {
+        startTime = Date.now() - elapsedTime;
+        intervalId = setInterval(updateTime, 10);
+        running = true;
+        startPauseBtn.textContent = "Pause";
+        startPauseBtn.className = "pause";
+      } else {
+        clearInterval(intervalId);
+        running = false;
+        startPauseBtn.textContent = "Start";
+        startPauseBtn.className = "start";
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      clearInterval(intervalId);
+      running = false;
+      elapsedTime = 0;
+      display.textContent = "00:00:00.00";
+      laps.innerHTML = "";
+      startPauseBtn.textContent = "Start";
+      startPauseBtn.className = "start";
+    });
+
+    lapBtn.addEventListener("click", () => {
+      if (running) {
+        const li = document.createElement("li");
+        li.textContent = display.textContent;
+        laps.appendChild(li);
+      }
+    });
+  </script>
+  <script>
+  let startTime = 0;
+  let elapsedTime = 0;
+  let intervalId;
+  let running = false;
+  const display = document.getElementById("display");
+  const startPauseBtn = document.getElementById("startPauseBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const lapBtn = document.getElementById("lapBtn");
+  const laps = document.getElementById("laps");
+
+  function updateTime() {
+    const currentTime = Date.now();
+    elapsedTime = currentTime - startTime;
+
+    let ms = Math.floor((elapsedTime % 1000) / 10);
+    let s = Math.floor((elapsedTime / 1000) % 60);
+    let m = Math.floor((elapsedTime / (1000 * 60)) % 60);
+    let h = Math.floor((elapsedTime / (1000 * 60 * 60)));
+
+    display.textContent =
+      `${h.toString().padStart(2,"0")}:${m.toString().padStart(2,"0")}:${s.toString().padStart(2,"0")}.${ms.toString().padStart(2,"0")}`;
+  }
+
+  startPauseBtn.addEventListener("click", () => {
+    if (!running) {
+      startTime = Date.now() - elapsedTime;
+      intervalId = setInterval(updateTime, 10);
+      running = true;
+      startPauseBtn.textContent = "Pause";
+      startPauseBtn.className = "pause";
+    } else {
+      clearInterval(intervalId);
+      running = false;
+      startPauseBtn.textContent = "Start";
+      startPauseBtn.className = "start";
+    }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    clearInterval(intervalId);
+    running = false;
+    elapsedTime = 0;
+    display.textContent = "00:00:00.00";
+    laps.innerHTML = "";
+    startPauseBtn.textContent = "Start";
+    startPauseBtn.className = "start";
+  });
+
+  lapBtn.addEventListener("click", () => {
+    if (running) {
+      const li = document.createElement("li");
+      li.textContent = display.textContent;
+      laps.appendChild(li);
+    }
+  });
+</script>
+
+</body>
+</html>
